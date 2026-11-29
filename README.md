@@ -13,6 +13,7 @@ You can download the latest release of OmniRCM for your operating system from th
 | Platform                              | Release name                                                           |
 |---------------------------------------|------------------------------------------------------------------------|
 | Windows x64                           | `OmniRCM-win-x64.exe`                                                  |
+| Windows ARM64 (via WSL 2)             | [`windows-arm64-wsl/`](windows-arm64-wsl/README.md)                    |
 | Linux x64                             | `OmniRCM-linux-x64`                                                    |
 | Linux arm64                           | `OmniRCM-linux-arm64`                                                  |
 | macOS (x64, arm64)                    | `OmniRCM-osx.zip`                                                      |
