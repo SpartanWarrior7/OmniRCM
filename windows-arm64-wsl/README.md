@@ -33,8 +33,9 @@ through libusb, so no Windows driver needs to be installed.
      script downloads the latest release, checks its SHA-256, installs libusb and
      the X11 libraries, and adds the udev rule OmniRCM checks for
      (`/etc/udev/rules.d/70-switch.rules`). It may ask for your WSL sudo password.
-   - **First time the Switch is plugged in:** Windows shows an admin prompt to
-     let `usbipd` share the APX device with WSL. After that it won't ask again.
+   - **Also on first run:** Windows shows an admin prompt so `usbipd` can add a
+     policy that lets it share the Switch's RCM device (`0955:7321`) with WSL on
+     any USB port. After that it won't ask again.
 3. In OmniRCM, choose a payload and click **Inject Payload**. You don't need the
    in-app **Install Driver** button here.
 
@@ -53,6 +54,6 @@ automatically if it's re-plugged. Closing OmniRCM hands it back to Windows.
 | Symptom | Check |
 |---|---|
 | Stuck on "Waiting for the Switch..." | `usbipd list` should show `0955:7321  APX`. If it doesn't, the Switch isn't in RCM, or the cable is charge-only. |
-| OmniRCM opens but doesn't see the Switch | `usbipd list` should show APX as **Attached**. If it shows Shared, run `usbipd attach --wsl --hardware-id 0955:7321` and read the error. |
+| OmniRCM opens but doesn't see the Switch | `usbipd list` should show APX as **Attached**. If not, check `usbipd policy list` shows `Allow AutoBind 0955:7321`, then run `usbipd attach --wsl --hardware-id 0955:7321` and read the error. |
 | No window appears | Run `wsl --update`, then `wsl --shutdown`, and try again (WSLg). |
 | "not aarch64" from setup | Your WSL distro is x64 under emulation. Install a native ARM64 distro. |

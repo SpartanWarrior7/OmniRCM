@@ -37,26 +37,22 @@ if ($Update -or $installed -ne 'yes') {
     if ($LASTEXITCODE -ne 0) { Write-Host 'Setup failed.'; exit 1 }
 }
 
-function Get-ApxState {
-    $line = usbipd list | Select-String -SimpleMatch $HwId | Select-Object -First 1
-    if (-not $line) { return $null }
-    if ($line -match 'Attached') { return 'Attached' }
-    if ($line -match 'Shared')   { return 'Shared' }
-    return 'NotShared'
-}
-
-# 1. Wait for the Switch to show up in RCM mode.
-$state = Get-ApxState
-if (-not $state) {
-    Write-Host 'Waiting for the Switch... put it in RCM and plug it in via USB.'
-    while (-not ($state = Get-ApxState)) { Start-Sleep -Seconds 1 }
-}
-
-# 2. One-time: share the APX device with WSL (needs admin, so Windows asks once).
-if ($state -eq 'NotShared') {
-    Write-Host 'Sharing the Switch RCM device with WSL (one-time, admin prompt)...'
+# 1. One-time: allow usbipd to share the APX device with WSL on ANY USB port.
+#    (A plain 'usbipd bind' only covers the port it was run on, and the APX
+#    device has no serial number, so every port counts as a new device.)
+#    Adding the policy needs admin, so Windows asks once.
+$hasPolicy = usbipd policy list | Select-String -SimpleMatch $HwId |
+    Where-Object { $_ -match '\bAllow\b' -and $_ -match '\bAutoBind\b' }
+if (-not $hasPolicy) {
+    Write-Host 'Allowing usbipd to share the Switch RCM device on any port (one-time, admin prompt)...'
     Start-Process usbipd -Verb RunAs -Wait -WindowStyle Hidden `
-        -ArgumentList @('bind', '--hardware-id', $HwId)
+        -ArgumentList @('policy', 'add', '--effect', 'Allow', '--operation', 'AutoBind', '--hardware-id', $HwId)
+}
+
+# 2. Wait for the Switch to show up in RCM mode.
+if (-not (usbipd list | Select-String -SimpleMatch $HwId)) {
+    Write-Host 'Waiting for the Switch... put it in RCM and plug it in via USB.'
+    while (-not (usbipd list | Select-String -SimpleMatch $HwId)) { Start-Sleep -Seconds 1 }
 }
 
 # 3. Make sure the WSL VM is running (usbipd can only attach to a running VM).
@@ -65,7 +61,7 @@ wsl -d $Distro --exec true
 # 4. Keep the APX device attached to WSL, re-attaching whenever the Switch
 #    is re-plugged or re-enters RCM. Runs hidden until OmniRCM closes.
 $attach = Start-Process usbipd -PassThru -WindowStyle Hidden `
-    -ArgumentList @('attach', '--wsl', $Distro, '--hardware-id', $HwId, '--auto-attach')
+    -ArgumentList @('attach', '--wsl', '--hardware-id', $HwId, '--auto-attach')
 
 # 5. Run OmniRCM (the window shows up through WSLg). Blocks until it is closed.
 try {
