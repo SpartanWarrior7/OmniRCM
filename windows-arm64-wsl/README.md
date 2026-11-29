@@ -31,8 +31,8 @@ through libusb, so no Windows driver needs to be installed.
 2. Double-click **`Start-OmniRCM.cmd`**.
    - **First run:** it installs OmniRCM inside WSL by running `setup-wsl.sh`. That
      script downloads the latest release, checks its SHA-256, installs libusb and
-     the X11 libraries, and adds a udev rule for `0955:7321`. It may ask for your
-     WSL sudo password.
+     the X11 libraries, and adds the udev rule OmniRCM checks for
+     (`/etc/udev/rules.d/70-switch.rules`). It may ask for your WSL sudo password.
    - **First time the Switch is plugged in:** Windows shows an admin prompt to
      let `usbipd` share the APX device with WSL. After that it won't ask again.
 3. In OmniRCM, choose a payload and click **Inject Payload**. You don't need the

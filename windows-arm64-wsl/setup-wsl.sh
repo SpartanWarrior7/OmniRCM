@@ -18,7 +18,7 @@ REPO="DefenderOfHyrule/OmniRCM"
 ASSET="OmniRCM-linux-arm64"
 DEST_DIR="$HOME/OmniRCM"
 DEST="$DEST_DIR/$ASSET"
-RULE_FILE="/etc/udev/rules.d/99-omnircm-apx.rules"
+RULE_FILE="/etc/udev/rules.d/70-switch.rules"
 
 if [ "$(uname -m)" != "aarch64" ]; then
     echo "[ERROR] This WSL distro is $(uname -m), not aarch64 (ARM64)."
@@ -71,11 +71,20 @@ mv "$DEST.tmp" "$DEST"
 chmod +x "$DEST"
 
 echo "[3/3] Setting up USB access for the Switch RCM device..."
-if grep -qs '0955' /etc/udev/rules.d/* && grep -qs '7321' /etc/udev/rules.d/*; then
-    echo "    a udev rule for 0955:7321 already exists."
+# OmniRCM's in-app check looks for this exact file mentioning nintendo_switch.
+if grep -qs 'nintendo_switch' "$RULE_FILE"; then
+    echo "    $RULE_FILE already set up."
 else
-    echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0955", ATTR{idProduct}=="7321", MODE="0666"' \
-        | sudo tee "$RULE_FILE" >/dev/null
+    # Same rule OmniRCM's own "set up udev" button writes (group nintendo_switch),
+    # plus a VID:PID MODE 0666 line so access works without re-logging in.
+    sudo groupadd -f nintendo_switch
+    sudo usermod -a -G nintendo_switch "$(id -un)"
+    sudo mkdir -p /etc/udev/rules.d
+    sudo tee "$RULE_FILE" >/dev/null <<'EOF'
+SUBSYSTEMS=="usb", ATTRS{manufacturer}=="NVIDIA Corp.", ATTRS{product}=="APX", GROUP="nintendo_switch"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0955", ATTR{idProduct}=="7321", GROUP="nintendo_switch", MODE="0666"
+EOF
+    sudo chmod 644 "$RULE_FILE"
     sudo udevadm control --reload-rules 2>/dev/null || true
     sudo udevadm trigger 2>/dev/null || true
     echo "    wrote $RULE_FILE"
