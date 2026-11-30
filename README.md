@@ -34,7 +34,9 @@ OmniRCM should now show the injection result.
 
 ### Windows
 
-For Windows, you will need to install the libusbK driver for the APX device to be detected. To do this, follow the instructions below:
+On Windows 11 ARM64, the [OmniRCM Diagnostics app](windows-arm64/) can check whether Windows detects a Switch in RCM over USB.
+
+For the Windows x64 app, you will need to install the libusbK driver for the APX device to be detected. To do this, follow the instructions below:
 
 1. [Put your switch in RCM](https://switch.hacks.guide/user_guide/rcm/entering_rcm),
 1. Plug your Switch into your PC via USB,

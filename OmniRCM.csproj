@@ -13,6 +13,7 @@
         <RootNamespace>OmniRCM</RootNamespace>
         <TrimMode>copyused</TrimMode>
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+        <DefaultItemExcludes>$(DefaultItemExcludes);windows-arm64/**</DefaultItemExcludes>
     </PropertyGroup>
 
     <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) Or $(RuntimeIdentifier.StartsWith('win'))">

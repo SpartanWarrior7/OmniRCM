@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="OmniRCM.Diagnostics.MainWindow"
+        Title="OmniRCM Diagnostics"
+        Icon="Assets/icon.ico"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="24" Spacing="18">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Image Source="Assets/in-app-icon-4.png" Width="48" Height="48" />
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="OmniRCM Diagnostics" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Windows ARM64" Opacity="0.7" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Padding="16" CornerRadius="8" BorderThickness="1"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <StackPanel Spacing="6">
+                <TextBlock Text="USB recovery mode" Opacity="0.7" />
+                <TextBlock x:Name="DeviceStatus" FontSize="18" FontWeight="SemiBold"
+                           Text="Checking for an RCM device…" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="DeviceDetails" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="LastChecked" VerticalAlignment="Center" Opacity="0.7" />
+            <Button Grid.Column="1" Content="Refresh" Click="OnRefresh" />
+        </Grid>
+    </StackPanel>
+</Window>
